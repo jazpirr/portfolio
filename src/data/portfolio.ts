@@ -269,6 +269,14 @@ export type Certification = {
 
 export const certifications: Certification[] = [
   {
+    title: 'AWS Academy Cloud Architecting',
+    detail: 'Graduate training badge · 60 hours',
+    issuer: 'AWS Academy',
+    date: 'Nov 2026',
+    image: '/certs/aws-cloud-architecting.webp',
+    url: 'https://www.credly.com/go/Zo1AZI1e',
+  },
+  {
     title: 'AWS Academy Cloud Foundations',
     detail: 'Graduate training badge · 20 hours',
     issuer: 'AWS Academy',
@@ -309,4 +317,5 @@ export const certifications: Certification[] = [
     url: 'https://citu.codechum.com/certificates/805',
   },
   { title: 'IBM Full Stack Software Developer', detail: 'Professional Certificate', issuer: 'IBM · Coursera', status: 'Currently taking' },
+  { title: 'Introduction to Software Quality Assurance', detail: 'Course', issuer: 'Board Infinity · Coursera', status: 'Currently taking' },
 ]
