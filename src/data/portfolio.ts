@@ -15,7 +15,7 @@ export const profile = {
   greeting: "Hi! I'm Jazpher — an IT student and aspiring Software Engineer who enjoys turning ideas into functional, user-focused applications.",
   about: [
     "I'm a 4th-year BS Information Technology student at CIT-U, about to start my on-the-job training. From full-stack web platforms and Android apps to a two-player Java fighting game, I've explored different areas of software development and pushed myself to learn beyond the classroom.",
-    'I like owning features end to end — designing the database, building and securing the API, then shipping the web or mobile client on top. I have led a small team, worked with Git on shared repos, and document what I build.',
+    'I like owning features end to end, designing the database, building and securing the API, then shipping the web or mobile client on top. I have led a small team, worked with Git on shared repos, and documented what I build.',
   ],
   links: {
     email: 'jazpherquirante@gmail.com',
@@ -248,7 +248,7 @@ export const others: Project[] = [
 ]
 
 export const education = [
-  { level: 'College', school: 'Cebu Institute of Technology – University', detail: 'BS Information Technology', years: '2022 – 2026' },
+  { level: 'College', school: 'Cebu Institute of Technology – University', detail: 'BS Information Technology', years: '2022 – present' },
   { level: 'Senior High', school: 'Southwestern University PHINMA', detail: 'TVL – ICT', years: '2021 – 2022' },
   { level: 'Junior High', school: 'Matilda L. Bradford Christian School', detail: '', years: '2017 – 2021' },
   { level: 'Elementary', school: 'Lahug Christian School', detail: '', years: '2010 – 2017' },
@@ -316,6 +316,6 @@ export const certifications: Certification[] = [
     image: '/certs/codechum-c.webp',
     url: 'https://citu.codechum.com/certificates/805',
   },
-  { title: 'IBM Full Stack Software Developer', detail: 'Professional Certificate', issuer: 'IBM · Coursera', status: 'Currently taking' },
-  { title: 'Introduction to Software Quality Assurance', detail: 'Course', issuer: 'Board Infinity · Coursera', status: 'Currently taking' },
+  { title: 'IBM Full Stack Software Developer', detail: 'Professional Certificate', issuer: 'IBM · Coursera', date: 'Dec 2026' },
+  { title: 'Introduction to Software Quality Assurance', detail: 'Course', issuer: 'Board Infinity · Coursera', date: 'Dec 2026' },
 ]

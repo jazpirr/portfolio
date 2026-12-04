@@ -1,22 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Spotlights } from './components/Spotlight'
-import { Scene } from './components/Scene'
-import { Sprite, sprites } from './components/Sprite'
-import {
-  addScore,
-  reducedMotion,
-  useActiveSection,
-  useKonami,
-  useReveal,
-  useScrollFade,
-  useScrollBar,
-} from './components/effects'
-import { blip, setSfx, startMusic, stopMusic } from './components/chiptune'
+import { useEffect, useRef, useState } from 'react'
+import { Backdrop } from './components/Backdrop'
+import { WordReveal } from './components/WordReveal'
+import { Work } from './components/Work'
+import { reducedMotion, useActiveSection, useReveal, useScrollBar } from './components/effects'
+import { tap } from './components/sfx'
 import { certifications, education, featured, others, profile, skills } from './data/portfolio'
 import type { Certification } from './data/portfolio'
 
 const NAV = [
-  { id: 'projects', label: 'Projects' },
+  { id: 'work', label: 'Work' },
   { id: 'skills', label: 'Skills' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
@@ -25,48 +17,34 @@ const NAV_IDS = NAV.map((n) => n.id)
 
 export default function App() {
   useReveal()
-  const [toast, setToast] = useState<string | null>(null)
-  const [rain, setRain] = useState(0)
-
-  const showToast = useCallback((msg: string) => {
-    setToast(msg)
-    window.setTimeout(() => setToast(null), 2800)
+  // subtle "tap" sound on links and buttons
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as Element).closest('a, button')
+      if (el) tap(el.classList.contains('primary'))
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
   }, [])
-
-  // hidden easter egg: ↑ ↑ ↓ ↓ ← → ← → B A
-  useKonami(() => {
-    addScore(30000)
-    setRain((r) => r + 1)
-    showToast('Cheat code accepted')
-  })
-
   return (
     <>
-      <Scene />
+      <Backdrop />
       <a
-        href="#projects"
-        className="label sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent"
+        href="#work"
+        className="mono sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:bg-ink focus:px-3 focus:py-2 focus:text-bg"
       >
-        Skip to projects
+        Skip to work
       </a>
       <Header />
-      <main className="mx-auto max-w-6xl px-4 sm:px-8">
+      <main className="mx-auto max-w-6xl px-5 sm:px-8">
         <Hero />
-        <Projects />
+        <Statement />
+        <Work_ />
         <Skills />
         <About />
         <Contact />
       </main>
-      <footer className="mx-auto max-w-6xl px-4 pb-10 sm:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-line/40 pt-6">
-          <p className="text-sm text-muted">© {new Date().getFullYear()} {profile.name}</p>
-          <a href="#top" className="label text-sm text-muted hover:text-accent">
-            Back to top ↑
-          </a>
-        </div>
-      </footer>
-      {toast && <Toast msg={toast} />}
-      {rain > 0 && <CoinRain key={rain} />}
+      <Footer />
     </>
   )
 }
@@ -77,24 +55,34 @@ function Header() {
   const bar = useScrollBar()
   const active = useActiveSection(NAV_IDS)
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 20)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
 
   return (
-    <header className="glass sticky top-0 z-50 border-b-2 border-line/40">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
-        <a href="#top" className="font-pixel text-xs text-ink lg:text-sm" aria-label="Back to top">
-          <span className="sm:hidden">{profile.shortName}</span>
-          <span className="hidden sm:inline">{profile.name}</span>
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${scrolled || open ? 'border-b border-line bg-bg/85 backdrop-blur-md' : 'border-b border-transparent'}`}
+    >
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        <a href="#top" className="flex items-center gap-3" aria-label="Back to top">
+          <span className="grid h-8 w-8 place-items-center rounded-md bg-ink text-sm font-extrabold text-bg">JQ</span>
+          <span className="hidden text-sm font-medium sm:inline">{profile.name}</span>
         </a>
 
         <div className="flex items-center gap-6">
           <nav aria-label="Sections" className="hidden md:block">
-            <ul className="label flex gap-6 text-base">
+            <ul className="mono flex gap-7">
               {NAV.map((n) => (
                 <li key={n.id}>
                   <a
                     href={`#${n.id}`}
                     aria-current={active === n.id ? 'true' : undefined}
-                    className={`hover:text-accent ${active === n.id ? 'text-accent' : 'text-ink'}`}
+                    className={`transition-colors hover:text-ink ${active === n.id ? 'text-ink' : 'text-faint'}`}
                   >
                     {n.label}
                   </a>
@@ -102,29 +90,28 @@ function Header() {
               ))}
             </ul>
           </nav>
-          <div className="flex items-center gap-2.5">
-            <SoundToggle />
+          <div className="flex items-center gap-2">
             <ThemeToggle />
             <button
               type="button"
-              className="px-thin label grid h-8 w-8 place-items-center md:hidden"
+              className="grid h-9 w-9 place-items-center rounded-md border border-line-2 md:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label="Menu"
               onClick={() => setOpen((o) => !o)}
             >
-              {open ? '✕' : '≡'}
+              {open ? '✕' : '☰'}
             </button>
           </div>
         </div>
       </div>
 
       {open && (
-        <nav id="mobile-menu" aria-label="Sections" className="border-t-2 border-line/40 md:hidden">
-          <ul className="label px-4 py-2 text-base">
+        <nav id="mobile-menu" aria-label="Sections" className="border-t border-line md:hidden">
+          <ul className="mono px-5 py-2">
             {NAV.map((n) => (
               <li key={n.id}>
-                <a href={`#${n.id}`} onClick={() => setOpen(false)} className="block py-3">
+                <a href={`#${n.id}`} onClick={() => setOpen(false)} className="block py-3 text-muted">
                   {n.label}
                 </a>
               </li>
@@ -133,197 +120,174 @@ function Header() {
         </nav>
       )}
 
-      {/* scroll progress */}
-      <div className="absolute inset-x-0 -bottom-0.5 h-0.5" aria-hidden>
+      <div className="absolute inset-x-0 -bottom-px h-px" aria-hidden>
         <div ref={bar} className="h-full origin-left bg-accent will-change-transform" style={{ transform: 'scaleX(0)' }} />
       </div>
     </header>
   )
 }
 
-/**
- * 8-bit music + click blips. On by default (remembered); browsers only
- * allow audio after a user gesture, so it starts on the first click/key.
- */
-function SoundToggle() {
-  const [on, setOn] = useState(() => {
-    try {
-      return localStorage.getItem('sound') === 'on'
-    } catch {
-      return false
-    }
-  })
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('sound', on ? 'on' : 'off')
-    } catch {
-      /* ignore */
-    }
-    setSfx(on)
-    if (!on) {
-      stopMusic()
-      return
-    }
-    let started = false
-    const start = () => {
-      if (started) return
-      started = true
-      startMusic()
-    }
-    if (navigator.userActivation?.hasBeenActive) start()
-    window.addEventListener('pointerdown', start, { once: true })
-    window.addEventListener('keydown', start, { once: true })
-    const onClick = (e: MouseEvent) => {
-      const el = (e.target as Element).closest('a, button')
-      if (el && !el.hasAttribute('data-no-blip')) blip(el.classList.contains('px-btn'))
-    }
-    document.addEventListener('click', onClick)
-    return () => {
-      window.removeEventListener('pointerdown', start)
-      window.removeEventListener('keydown', start)
-      document.removeEventListener('click', onClick)
-    }
-  }, [on])
-
-  return (
-    <button
-      type="button"
-      data-no-blip
-      onClick={() => setOn((o) => !o)}
-      aria-pressed={on}
-      aria-label={on ? 'Turn music off' : 'Turn music on'}
-      title={on ? 'Music on' : 'Music off'}
-      className={`px-thin label grid h-8 w-8 place-items-center text-sm ${on ? 'text-accent' : 'text-muted'}`}
-    >
-      {on ? (
-        <span aria-hidden className="flex h-3 items-end gap-px">
-          <span className="eq h-full w-[3px] bg-current" />
-          <span className="eq h-full w-[3px] bg-current [animation-delay:-.3s]" />
-          <span className="eq h-full w-[3px] bg-current [animation-delay:-.6s]" />
-        </span>
-      ) : (
-        <span aria-hidden>♪</span>
-      )}
-    </button>
-  )
-}
-
-/**
- * Night/Day switch. The moon (or sun) sinks behind the hills,
- * the palette flips while it's hidden, then the other one rises.
- */
 function ThemeToggle() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'dark')
-  const [busy, setBusy] = useState(false)
   const next = theme === 'dark' ? 'light' : 'dark'
-
-  const apply = () => {
-    document.documentElement.dataset.theme = next
-    try {
-      localStorage.setItem('theme', next)
-    } catch {
-      /* ignore */
-    }
-    window.dispatchEvent(new Event('themechange'))
-    setTheme(next)
-  }
-
   return (
     <button
       type="button"
-      disabled={busy}
       onClick={() => {
-        if (reducedMotion()) {
-          apply()
-          return
+        document.documentElement.dataset.theme = next
+        try {
+          localStorage.setItem('theme', next)
+        } catch {
+          /* ignore */
         }
-        setBusy(true)
-        window.dispatchEvent(new Event('celestial-set'))
-        window.setTimeout(() => {
-          apply()
-          window.setTimeout(() => setBusy(false), 700)
-        }, 620)
+        window.dispatchEvent(new Event('themechange'))
+        setTheme(next)
       }}
-      aria-label={`Switch to ${next === 'light' ? 'day' : 'night'} mode`}
-      className="px-thin label relative flex h-8 items-center text-sm"
+      aria-label={`Switch to ${next} mode`}
+      className="relative flex h-9 w-[4.25rem] items-center rounded-full border border-line-2 px-1"
     >
-      {/* sliding highlight: moves to the new side the moment you click */}
       <span
         aria-hidden
-        className="absolute inset-y-0 left-0 w-8 bg-accent transition-transform duration-500 ease-in-out"
-        style={{ transform: `translateX(${(busy ? next : theme) === 'light' ? '100%' : '0'})` }}
+        className="absolute h-7 w-7 rounded-full bg-ink transition-transform duration-300"
+        style={{ transform: theme === 'light' ? 'translateX(1.9rem)' : 'none' }}
       />
-      {(['dark', 'light'] as const).map((t) => {
-        const on = (busy ? next : theme) === t
-        return (
-          <span
-            key={t}
-            aria-hidden
-            className={`relative grid h-full w-8 place-items-center transition-colors duration-500 ${on ? 'text-on-accent' : 'text-muted'}`}
-          >
-            {t === 'dark' ? '☾' : '☀'}
-          </span>
-        )
-      })}
+      <span aria-hidden className={`relative grid w-7 place-items-center text-sm transition-colors ${theme === 'dark' ? 'text-bg' : 'text-faint'}`}>
+        ☾
+      </span>
+      <span aria-hidden className={`relative ml-auto grid w-7 place-items-center text-sm transition-colors ${theme === 'light' ? 'text-bg' : 'text-faint'}`}>
+        ☀
+      </span>
     </button>
   )
 }
 
 /* ───────────────────────── Sections ───────────────────────── */
 
-function Title({ id, children }: { id: string; children: React.ReactNode }) {
+function Heading({ id, kicker, thin, bold }: { id: string; kicker: string; thin: string; bold: string }) {
   return (
-    <h2 id={`${id}-title`} className="reveal mb-10 text-center font-pixel text-xl sm:text-2xl">
-      {children}
-      <span aria-hidden className="mx-auto mt-4 block h-1 w-12 bg-accent" />
-    </h2>
+    <div className="reveal mb-14">
+      <p className="kicker">{kicker}</p>
+      <h2 id={`${id}-title`} className="display mt-6 text-[clamp(2.6rem,7vw,5.5rem)]">
+        <span className="block font-extralight">{thin}</span>
+        <span className="block font-extrabold">{bold}</span>
+      </h2>
+    </div>
   )
 }
 
 function Hero() {
-  const fade = useScrollFade<HTMLDivElement>()
   return (
-    <section id="top" className="flex min-h-[calc(100svh-4rem)] flex-col justify-center pb-24 pt-10">
-      <div ref={fade} className="max-w-3xl">
-        <p className="label flex items-center gap-2.5 text-base text-ok">
-          <span className="blink inline-block h-2.5 w-2.5 bg-ok" aria-hidden />
-          {profile.status}
-        </p>
-        <p className="label mt-8 text-xl text-muted">Hi, I'm</p>
-        <h1 className="title-shadow mt-3 font-pixel text-[clamp(1.3rem,4.6vw,3rem)] leading-[1.3]">
-          <span className="whitespace-nowrap">Jazpher Neil P.</span>
-          <br />
-          <span className="text-accent">Quirante</span>
-        </h1>
-        <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink/90">
-          I'm a 4th-year IT student at CIT‑U who builds functional, user-focused applications — from full-stack web
-          platforms to Android apps and games.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-4">
-          <a href="#projects" className="px-btn">
-            View Projects
+    <section id="top" className="relative flex min-h-[100svh] flex-col justify-center pb-24 pt-28">
+      <p className="mono fade-in flex items-center gap-3 text-ok" style={{ animationDelay: '0.1s' }}>
+        <span className="pulse inline-block h-2 w-2 rounded-full bg-ok" aria-hidden />
+        {profile.status}
+      </p>
+      <p className="mono fade-in mt-10 text-faint" style={{ animationDelay: '0.2s' }}>
+        Hi, I'm
+      </p>
+      <h1 className="display mt-4">
+        <span className="sr-only">{profile.name}</span>
+        <span aria-hidden className="rise-mask">
+          <span className="rise text-[clamp(2.4rem,8.2vw,7rem)] font-extrabold" style={{ animationDelay: '0.25s' }}>
+            Jazpher Neil P.
+          </span>
+        </span>
+        <span aria-hidden className="rise-mask">
+          <span className="rise text-[clamp(3rem,10.5vw,9rem)] font-extrabold" style={{ animationDelay: '0.4s' }}>
+            Quirante<span className="text-accent">.</span>
+          </span>
+        </span>
+      </h1>
+      <p className="fade-in mt-9 max-w-2xl font-mono text-[0.8rem] uppercase leading-[2] tracking-[0.18em] text-muted" style={{ animationDelay: '0.7s' }}>
+        I'm a 4th-year IT student at CIT‑U who builds full-stack web platforms, Android apps and games.
+      </p>
+      <div className="fade-in mt-10 flex flex-wrap gap-3" style={{ animationDelay: '0.85s' }}>
+        <a href="#work" className="btn primary">
+          View my work <span className="arrow">↗</span>
+        </a>
+        {profile.links.resume ? (
+          <a href={profile.links.resume} target="_blank" rel="noreferrer" className="btn">
+            Résumé <span className="arrow">↗</span>
           </a>
-          {profile.links.resume ? (
-            <a href={profile.links.resume} target="_blank" rel="noreferrer" className="px-btn ghost">
-              Download Résumé
-            </a>
-          ) : (
-            <a href="#contact" className="px-btn ghost">
-              Contact Me
-            </a>
-          )}
-        </div>
+        ) : (
+          <a href="#contact" className="btn">
+            Contact <span className="arrow">↗</span>
+          </a>
+        )}
       </div>
+
+      <a href="#about-statement" className="mono absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 text-faint sm:flex" aria-label="Scroll down">
+        Scroll
+        <span className="cue-line" aria-hidden />
+      </a>
     </section>
   )
 }
 
-function Projects() {
+/** Big statement that lights up word by word as you scroll, plus quick numbers. */
+function Statement() {
+  const skillCount = skills.reduce((n, g) => n + g.items.length, 0)
+  const stats: [number, string, string][] = [
+    [featured.length, '', 'Featured projects'],
+    [certifications.length, '', 'Certifications & courses'],
+    [skillCount, '', 'Tools & languages'],
+    [4, 'th', 'Year of BS IT'],
+  ]
   return (
-    <section id="projects" aria-labelledby="projects-title" className="pb-32 pt-8">
-      <Title id="projects">Projects</Title>
-      <Spotlights projects={featured} />
+    <section id="about-statement" className="py-24 sm:py-32">
+      <p className="kicker reveal">What I do</p>
+      <WordReveal
+        className="display mt-8 text-[clamp(1.9rem,4.6vw,3.9rem)] leading-[1.08]"
+        text="I build software end to end. I ^design ^the ^database, ^build ^and ^secure ^the ^API, and ^ship ^the ^web ^or ^mobile ^app on top of it."
+      />
+      <dl className="mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
+        {stats.map(([n, suffix, label]) => (
+          <div key={label} className="reveal bg-bg px-6 py-7">
+            <dd className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+              <CountUp to={n} />
+              {suffix && <span className="text-2xl">{suffix}</span>}
+            </dd>
+            <dt className="mono mt-3 text-faint">{label}</dt>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+/** Counts up from 0 the first time it scrolls into view. */
+function CountUp({ to }: { to: number }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [n, setN] = useState(() => (reducedMotion() ? to : 0))
+  useEffect(() => {
+    const el = ref.current
+    if (!el || reducedMotion()) return
+    let raf = 0
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      const t0 = performance.now()
+      const tick = (t: number) => {
+        const p = Math.min(1, (t - t0) / 1200)
+        setN(Math.round(to * (1 - (1 - p) ** 3)))
+        if (p < 1) raf = requestAnimationFrame(tick)
+      }
+      raf = requestAnimationFrame(tick)
+    })
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      cancelAnimationFrame(raf)
+    }
+  }, [to])
+  return <span ref={ref}>{n}</span>
+}
+
+function Work_() {
+  return (
+    <section id="work" aria-labelledby="work-title" className="pb-28 pt-10">
+      <Heading id="work" kicker={`Selected work · ${featured.length} projects`} thin="Things I've" bold="Built." />
+      <Work projects={featured} />
     </section>
   )
 }
@@ -338,31 +302,31 @@ const USED = new Set(
 
 function Skills() {
   return (
-    <section id="skills" aria-labelledby="skills-title" className="pb-24">
-      <Title id="skills">Skills</Title>
-      <div className="card reveal mx-auto max-w-5xl p-6 sm:p-10">
-        <p className="label mb-8 flex flex-wrap justify-center gap-6 text-sm text-muted">
-          <span className="flex items-center gap-2">
-            <span className="inline-block h-3 w-3 bg-ok" /> Used in my projects
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="inline-block h-3 w-3 shadow-[inset_0_0_0_2px_var(--muted)]" /> Familiar
-          </span>
-        </p>
-        <div className="divide-y-2 divide-line/20">
-          {skills.map((g, gi) => (
-            <div key={g.group} className="grid gap-3 py-5 first:pt-0 last:pb-0 sm:grid-cols-[9rem_1fr] sm:items-center">
-              <h3 className="label text-lg text-ink">{g.group}</h3>
-              <ul className="flex flex-wrap gap-2.5">
-                {g.items.map((s, i) => (
-                  <li key={s} style={{ '--i': String(i + gi * 3) } as React.CSSProperties} className={`chip chip-pop ${USED.has(s) ? 'solid' : 'muted'}`}>
-                    {s}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+    <section id="skills" aria-labelledby="skills-title" className="pb-28">
+      <Heading id="skills" kicker="Toolbox" thin="The stack" bold="I work with." />
+      <p className="mono reveal -mt-6 mb-10 flex flex-wrap gap-6 text-faint">
+        <span className="flex items-center gap-2">
+          <span className="chip on px-1.5 py-0">■</span> Used in my projects
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="chip px-1.5 py-0">■</span> Familiar
+        </span>
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {skills.map((g, gi) => (
+          <div key={g.group} className="card reveal p-6" style={{ transitionDelay: `${(gi % 3) * 80}ms` }}>
+            <h3 className="mono text-faint">
+              <span className="text-accent">{String(gi + 1).padStart(2, '0')}</span> · {g.group}
+            </h3>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {g.items.map((s) => (
+                <li key={s} className={`chip ${USED.has(s) ? 'on' : ''}`}>
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </section>
   )
@@ -370,69 +334,7 @@ function Skills() {
 
 function About() {
   const { email, linkedin, github } = profile.links
-  return (
-    <section id="about" aria-labelledby="about-title" className="pb-24">
-      <Title id="about">About Me</Title>
-
-      <div className="card reveal mx-auto grid max-w-5xl gap-8 p-6 sm:p-10 md:grid-cols-[11rem_1fr]">
-        <div className="flex flex-col items-center gap-4 text-center">
-          {/* pixel monogram in place of a photo */}
-          <div className="grid h-36 w-36 place-items-center bg-surface-2 shadow-[inset_0_0_0_4px_var(--line)]">
-            <span className="title-shadow font-pixel text-4xl text-accent">JQ</span>
-          </div>
-          <div className="label flex gap-4 text-sm">
-            {email && (
-              <a href={`mailto:${email}`} className="hover:text-accent">
-                Email
-              </a>
-            )}
-            {linkedin && (
-              <a href={linkedin} target="_blank" rel="noreferrer" className="hover:text-accent">
-                LinkedIn
-              </a>
-            )}
-            <a href={github} target="_blank" rel="noreferrer" className="hover:text-accent">
-              GitHub
-            </a>
-          </div>
-        </div>
-        <div className="space-y-5 text-[17px] leading-relaxed">
-          {profile.about.map((para) => (
-            <p key={para.slice(0, 24)}>{para}</p>
-          ))}
-          <dl className="label grid grid-cols-2 gap-x-6 gap-y-2 pt-2 text-sm">
-            {[
-              ['Based in', profile.location],
-              ['Seeking', 'OJT / internship'],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-muted">{k}</dt>
-                <dd className="text-ink">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </div>
-
-      <Education />
-      <div className="mx-auto mt-8 max-w-5xl">
-        <Certifications />
-      </div>
-    </section>
-  )
-}
-
-/** College only: a degree card with the key facts, plus coursework and what's next. */
-function Education() {
   const college = education[0]
-  const facts: [string, string][] = [
-    ['School', college.school],
-    ['Standing', 'Fourth-year student'],
-    ['Academic years', college.years],
-    ['Expected graduation', college.years.split('–').pop()!.trim()],
-    ['OJT', 'Looking for an OJT / internship placement'],
-  ]
-  // taken from the courses my projects were built for
   const coursework = [
     'Object-oriented programming (Java)',
     'Web development & information management',
@@ -440,31 +342,60 @@ function Education() {
     'Mobile app development (Android)',
     'Capstone project',
   ]
-  const next = ['OJT / internship', 'Junior software developer roles', 'Full-stack web & mobile development']
-
   return (
-    <div className="mx-auto mt-8 grid max-w-5xl gap-8 lg:grid-cols-[1.15fr_1fr]">
-      <div className="card reveal p-6 sm:p-8">
-        <p className="label text-sm text-ok">Education · Degree</p>
-        <h3 className="mt-3 font-pixel text-base leading-relaxed sm:text-lg">
-          Bachelor of Science in
-          <br />
-          Information Technology
-        </h3>
-        <dl className="mt-6 space-y-4 border-t-2 border-line/30 pt-6">
-          {facts.map(([k, v]) => (
-            <div key={k}>
-              <dt className="label text-xs tracking-[0.12em] text-muted">{k}</dt>
-              <dd className="mt-0.5 text-[15px]">{v}</dd>
-            </div>
-          ))}
-        </dl>
+    <section id="about" aria-labelledby="about-title" className="pb-28">
+      <Heading id="about" kicker="About" thin="A bit" bold="About me." />
+
+      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div className="card reveal p-7 sm:p-9">
+          <div className="space-y-5 text-[17px] leading-relaxed text-ink/90">
+            {profile.about.map((para) => (
+              <p key={para.slice(0, 24)}>{para}</p>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {email && (
+              <a href={`mailto:${email}`} className="btn">
+                Email <span className="arrow">↗</span>
+              </a>
+            )}
+            {linkedin && (
+              <a href={linkedin} target="_blank" rel="noreferrer" className="btn">
+                LinkedIn <span className="arrow">↗</span>
+              </a>
+            )}
+            <a href={github} target="_blank" rel="noreferrer" className="btn">
+              GitHub <span className="arrow">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div className="card reveal p-7 sm:p-9">
+          <p className="mono text-faint">Education</p>
+          <h3 className="mt-4 text-2xl font-semibold leading-snug tracking-tight">Bachelor of Science in Information Technology</h3>
+          <dl className="mt-6 space-y-4 border-t border-line pt-6">
+            {(
+              [
+                ['School', college.school],
+                ['Standing', 'Fourth-year student'],
+                ['Academic years', college.years],
+                ['Based in', profile.location],
+                ['Seeking', 'OJT / internship placement'],
+              ] as const
+            ).map(([k, v]) => (
+              <div key={k}>
+                <dt className="mono text-faint">{k}</dt>
+                <dd className="mt-1">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
 
-      <div className="grid gap-8">
-        <div className="card reveal p-6 sm:p-8">
-          <p className="label text-sm tracking-[0.12em] text-muted">Coursework</p>
-          <ul className="mt-4 space-y-2.5 text-[15px]">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_1.4fr]">
+        <div className="card reveal p-7 sm:p-9">
+          <p className="mono text-faint">Coursework</p>
+          <ul className="mt-5 space-y-3">
             {coursework.map((c) => (
               <li key={c} className="flex gap-3">
                 <span aria-hidden className="text-accent">
@@ -475,16 +406,9 @@ function Education() {
             ))}
           </ul>
         </div>
-        <div className="card reveal p-6 sm:p-8">
-          <p className="label text-sm tracking-[0.12em] text-muted">After graduation</p>
-          <ul className="mt-4 space-y-2.5 text-[15px]">
-            {next.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
-        </div>
+        <Certifications />
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -497,50 +421,42 @@ function Certifications() {
   }
 
   return (
-    <div id="certs" className="card reveal p-6 sm:p-8">
-      <h3 className="label mb-5 text-lg text-ok">Certifications</h3>
-      <ul className="grid gap-x-10 gap-y-4 md:grid-cols-2">
+    <div id="certs" className="card reveal p-7 sm:p-9">
+      <p className="mono text-faint">Certifications & courses</p>
+      <ul className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
         {certifications.map((c) => (
           <li key={c.title} className="flex items-center gap-4">
-            {/* small thumbnail: zooms + overlay on hover, opens full size on click */}
             {c.image ? (
               <button
                 type="button"
                 onClick={() => show(c)}
-                className="zoom-card relative block aspect-[13/10] w-24 shrink-0 cursor-zoom-in overflow-hidden bg-surface-2 shadow-[0_0_0_2px_var(--line)] sm:w-28"
+                className="zoom-card relative block aspect-[13/10] w-20 shrink-0 cursor-zoom-in overflow-hidden rounded-md border border-line bg-surface-2"
                 aria-label={`View ${c.title} certificate`}
               >
                 <img src={c.image} alt={`${c.title} certificate from ${c.issuer}`} loading="lazy" className="zoom-img h-full w-full object-cover object-top" />
                 <span className="zoom-overlay">
-                  <span className="label text-lg text-ink">⤢</span>
+                  <span className="text-white">⤢</span>
                 </span>
               </button>
             ) : (
-              <span className="grid aspect-[13/10] w-24 shrink-0 place-items-center bg-surface-2 shadow-[0_0_0_2px_var(--line)] sm:w-28" aria-hidden>
-                <Sprite rows={sprites.trophy} scale={3} />
+              <span className="grid aspect-[13/10] w-20 shrink-0 place-items-center rounded-md border border-line bg-surface-2 text-lg text-faint" aria-hidden>
+                ✓
               </span>
             )}
             <div className="min-w-0">
-              <p className="font-medium leading-snug">{c.title}</p>
-              <p className="label text-sm text-muted">
+              <p className="text-[15px] font-medium leading-snug">{c.title}</p>
+              <p className="mono mt-1 text-faint">
                 {c.issuer}
                 {c.date && ` · ${c.date}`}
               </p>
-              {c.status && (
-                <span className="label mt-1.5 inline-flex items-center gap-1.5 text-sm text-yellow">
-                  <span aria-hidden className="blink inline-block h-2 w-2 bg-yellow" />
-                  {c.status}
-                </span>
-              )}
             </div>
           </li>
         ))}
       </ul>
 
-      {/* full-size certificate viewer */}
       <dialog
         ref={viewer}
-        className="m-auto w-fit max-w-[94vw] bg-transparent p-0 backdrop:bg-black/80"
+        className="m-auto w-fit max-w-[94vw] bg-transparent p-0 backdrop:bg-black/80 backdrop:backdrop-blur-sm"
         aria-label={open ? `${open.title} certificate` : 'Certificate'}
         onClick={(e) => {
           if (e.target === e.currentTarget) viewer.current?.close()
@@ -548,11 +464,11 @@ function Certifications() {
         onClose={() => setOpen(null)}
       >
         {open?.image && (
-          <div className="px-box m-1">
-            <div className="flex items-center justify-between gap-3 border-b-4 border-line bg-surface-2 px-4 py-2">
-              <p className="label truncate text-sm">{open.title}</p>
-              <button type="button" onClick={() => viewer.current?.close()} className="label px-2 text-lg hover:text-accent" aria-label="Close">
-                ✕
+          <div className="card overflow-hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+              <p className="truncate text-sm font-medium">{open.title}</p>
+              <button type="button" onClick={() => viewer.current?.close()} className="mono px-2 text-faint hover:text-ink" aria-label="Close">
+                Close ✕
               </button>
             </div>
             <img src={open.image} alt={`${open.title} certificate from ${open.issuer}`} className="block h-auto max-h-[78vh] w-auto max-w-full" />
@@ -564,71 +480,59 @@ function Certifications() {
 }
 
 function Contact() {
-  const { email, linkedin } = profile.links
+  const { email, linkedin, github } = profile.links
   return (
-    <section id="contact" aria-labelledby="contact-title" className="pb-24">
-      <Title id="contact">Contact</Title>
-      <div className="reveal mx-auto max-w-xl text-center">
-        <p className="text-lg leading-relaxed">
-          I'm looking for an OJT / internship where I can contribute to real products. If you'd like to chat, my inbox is open.
+    <section id="contact" aria-labelledby="contact-title" className="pb-32 pt-10">
+      <div className="reveal text-center">
+        <p className="kicker justify-center before:h-px before:w-[min(18rem,40vw)] before:bg-gradient-to-l before:from-line-2 before:to-transparent before:content-['']">
+          Contact
         </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
-          {email && (
-            <a href={`mailto:${email}`} className="px-btn">
-              ✉ Email Me
-            </a>
-          )}
+        <h2 id="contact-title" className="display mt-8 text-[clamp(2.4rem,7vw,5.5rem)] font-extrabold">
+          Get in touch<span className="text-accent">.</span>
+        </h2>
+        <p className="mx-auto mt-8 max-w-xl leading-relaxed text-muted">
+          I'm looking for an OJT / internship placement. You can reach me by email, LinkedIn or GitHub.
+        </p>
+        {email && (
+          <a href={`mailto:${email}`} className="btn primary mt-10">
+            {email} <span className="arrow">↗</span>
+          </a>
+        )}
+        <div className="mono mt-8 flex justify-center gap-8 text-faint">
           {linkedin && (
-            <a href={linkedin} target="_blank" rel="noreferrer" className="px-btn ghost">
-              LinkedIn
+            <a href={linkedin} target="_blank" rel="noreferrer" className="hover:text-ink">
+              LinkedIn ↗
             </a>
           )}
+          <a href={github} target="_blank" rel="noreferrer" className="hover:text-ink">
+            GitHub ↗
+          </a>
         </div>
       </div>
     </section>
   )
 }
 
-/* ───────────────────────── Overlays ───────────────────────── */
-
-function Toast({ msg }: { msg: string }) {
-  return (
-    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-6 z-[85] flex justify-center px-4">
-      <div className="px-box toast-in flex items-center gap-3 px-4 py-3">
-        <Sprite rows={sprites.trophy} scale={3} />
-        <p className="label text-sm text-accent">{msg}</p>
-      </div>
-    </div>
-  )
-}
-
-function CoinRain() {
-  const [coins] = useState(() =>
-    Array.from({ length: 36 }, (_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      delay: Math.random() * 1.2,
-      dur: 1.6 + Math.random() * 1.4,
-      scale: 3 + Math.floor(Math.random() * 3),
-    })),
-  )
-  const [on, setOn] = useState(true)
+function Footer() {
+  const [time, setTime] = useState('')
   useEffect(() => {
-    const id = window.setTimeout(() => setOn(false), 4500)
-    return () => clearTimeout(id)
+    const fmt = () =>
+      setTime(new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' }).format(new Date()))
+    fmt()
+    const id = window.setInterval(fmt, 30_000)
+    return () => clearInterval(id)
   }, [])
-  if (!on || reducedMotion()) return null
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-[84] overflow-hidden">
-      {coins.map((c) => (
-        <span
-          key={c.id}
-          className="fall absolute top-0"
-          style={{ left: `${c.left}%`, animationDelay: `${c.delay}s`, animationDuration: `${c.dur}s` }}
-        >
-          <Sprite rows={sprites.coin} scale={c.scale} />
-        </span>
-      ))}
-    </div>
+    <footer className="mx-auto max-w-6xl px-5 pb-10 sm:px-8">
+      <div className="mono flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-faint">
+        <p>
+          © {new Date().getFullYear()} {profile.name}
+        </p>
+        <p>{time && `${time} in Cebu, PH`}</p>
+        <a href="#top" className="hover:text-ink">
+          Back to top ↑
+        </a>
+      </div>
+    </footer>
   )
 }

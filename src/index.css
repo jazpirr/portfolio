@@ -1,109 +1,41 @@
 @import 'tailwindcss';
 
-/* Self-hosted VT323 (OFL), scaled up to sit level with the body font.
-   Clear, unambiguous digits — 5 vs S, 6 vs 8. */
-@font-face {
-  font-family: 'VT323 Pixel';
-  src: url('/fonts/vt323-latin.woff2') format('woff2');
-  font-display: swap;
-  size-adjust: 128%;
-}
-
 /* ── Palettes ───────────────────────────────────────────────
-   dark  = "Dusk" (default) — deep maroon sky, sun red, jade + gold pops
-   light = "Dawn"           — peach sky, ink silhouettes, red sun       */
+   dark  (default) — near-black, warm orange accent
+   light           — off-white, same accent                   */
 
 :root,
 :root[data-theme='dark'] {
-  --bg: #13070d;
-  --surface: #22101a;
-  --surface-2: #361725;
-  --ink: #ffeadb;
-  --muted: #e6ae98;
-  --line: #f29b7c;
-  --shadow: #8a2224;
-  --accent: #ff5a3c;
-  --accent-2: #ff9e7a;
-  --ok: #6fd6a0;
-  --soft: #ffc4a8;
-  --yellow: #ffc857;
-  --pink: #ff7aa2;
-  --orange: #ff9a4d;
-  --purple: #c4a3f5;
-  --on-accent: #13070d;
-  --scan: rgba(0, 0, 0, 0.14);
-  --star: #ffd9c4;
-
-  /* scenery */
-  --sky-1: #12060d;
-  --sky-2: #3d0f1d;
-  --sky-3: #9a2c26;
-  --sun: #ff4b2b;
-  --moon: #ffe6d2;
-  --moon-shade: #e8b8a2;
-  --glow: rgba(255, 200, 170, 0.22);
-  --cloud: #45223f;
-  --mtn-1: #5c1a27;
-  --mtn-2: #33101b;
-  --mtn-3: #0c0407;
-  --tint-1: #04010a;
-  --tint-2: #1c0a2c;
-  --tint-a: 0.7;
-  --mist: rgba(255, 150, 130, 0.13);
-  --firefly: #ffd27a;
-
-  --sp-k: #13070d;
-  --sp-y: #ffc857;
-  --sp-w: #ffffff;
-  --sp-n: #8a2224;
-  --sp-a: #ff5a3c;
-  --sp-c: #ff9e7a;
+  --bg: #0a0a0a;
+  --surface: #111113;
+  --surface-2: #18181b;
+  --line: #232327;
+  --line-2: #34343a;
+  --ink: #ededed;
+  --muted: #a1a1aa;
+  --faint: #71717a;
+  --accent: #ff6b3d;
+  --accent-soft: rgba(255, 107, 61, 0.12);
+  --ok: #4ade80;
+  --on-accent: #0a0a0a;
+  --streak: 125, 150, 230; /* r, g, b of the background light streaks */
   color-scheme: dark;
 }
 
 :root[data-theme='light'] {
-  --bg: #fff1e4;
-  --surface: #fff8f1;
-  --surface-2: #ffe0cb;
-  --ink: #2a0d12;
-  --muted: #7a3a33;
-  --line: #2a0d12;
-  --shadow: #d9482c;
-  --accent: #d33a22;
-  --accent-2: #b8452f;
-  --ok: #2b7a57;
-  --soft: #a8321f;
-  --yellow: #9a6100;
-  --pink: #c2255c;
-  --orange: #c2410c;
-  --purple: #6b3fa0;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --line: #e4e4e7;
+  --line-2: #d4d4d8;
+  --ink: #0a0a0a;
+  --muted: #52525b;
+  --faint: #71717a;
+  --accent: #e2501f;
+  --accent-soft: rgba(226, 80, 31, 0.1);
+  --ok: #16a34a;
   --on-accent: #ffffff;
-  --scan: rgba(42, 13, 18, 0.03);
-  --star: rgba(255, 255, 255, 0);
-
-  --sky-1: #ffe7cf;
-  --sky-2: #ffcfa8;
-  --sky-3: #ffad80;
-  --sun: #f2412b;
-  --moon: #fff4ea;
-  --moon-shade: #f0c9b5;
-  --glow: rgba(255, 120, 80, 0.3);
-  --cloud: #fff6ef;
-  --mtn-1: #f0a283;
-  --mtn-2: #c96650;
-  --mtn-3: #2a0d12;
-  --tint-1: #ffb184;
-  --tint-2: #e8714f;
-  --tint-a: 0.45;
-  --mist: rgba(255, 255, 255, 0.4);
-  --firefly: rgba(255, 255, 255, 0.95);
-
-  --sp-k: #2a0d12;
-  --sp-y: #e0a100;
-  --sp-w: #ffffff;
-  --sp-n: #2a0d12;
-  --sp-a: #d33a22;
-  --sp-c: #ff9e7a;
+  --streak: 120, 120, 135;
   color-scheme: light;
 }
 
@@ -111,29 +43,24 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-line: var(--line);
+  --color-faint: var(--faint);
   --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
   --color-ok: var(--ok);
-  --color-soft: var(--soft);
-  --color-yellow: var(--yellow);
-  --color-pink: var(--pink);
-  --color-orange: var(--orange);
-  --color-purple: var(--purple);
   --color-on-accent: var(--on-accent);
-  --font-pixel: 'Press Start 2P', ui-monospace, monospace; /* big headings only */
-  --font-label: 'VT323 Pixel', 'JetBrains Mono', ui-monospace, monospace; /* labels, buttons, numbers */
-  --font-sans: 'JetBrains Mono', ui-monospace, monospace; /* body text */
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 /* ── Base ─────────────────────────────────────────────────── */
 
 html {
-  overflow-x: clip; /* slide-in reveals must never cause sideways scroll */
   scroll-behavior: smooth;
-  scroll-padding-top: 4.75rem;
+  scroll-padding-top: 5rem;
+  overflow-x: clip;
 }
 
 body {
@@ -141,12 +68,9 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 1rem;
-  line-height: 1.65;
+  line-height: 1.6;
   overflow-x: clip;
-}
-
-.font-pixel {
-  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
@@ -155,251 +79,205 @@ body {
 }
 
 :focus-visible {
-  outline: 3px dashed var(--accent);
-  outline-offset: 6px;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
-
-svg.sprite {
-  image-rendering: pixelated;
-}
-
-/* ── CRT overlay (static — no per-frame repaint) ─────────── */
-
-.scanlines {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 80;
-  background: repeating-linear-gradient(to bottom, transparent 0 3px, var(--scan) 3px 4px);
-}
-
-/* ── Pixel boxes ──────────────────────────────────────────── */
-/* In the components layer so Tailwind utilities (mt-8 etc.) still win. */
 
 @layer components {
-  .px-box {
-    --b: var(--line);
-    --sh: var(--shadow);
-    --o: 8px;
-    position: relative;
-    margin: 4px;
-    background: var(--surface);
-    box-shadow:
-      0 -4px 0 0 var(--b),
-      0 4px 0 0 var(--b),
-      -4px 0 0 0 var(--b),
-      4px 0 0 0 var(--b),
-      var(--o) var(--o) 0 0 var(--sh);
-    transition: transform 0.15s steps(2);
+  /* small uppercase monospace label */
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
   }
 
-  .px-box.lift:hover,
-  .px-box.lift:focus-within {
-    transform: translate(-4px, -4px);
-    --o: 12px;
+  /* section kicker:  ABOUT ───────── */
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .kicker::after {
+    content: '';
+    height: 1px;
+    width: min(18rem, 40vw);
+    background: linear-gradient(90deg, var(--line-2), transparent);
   }
 
-  .px-thin {
-    --b: var(--line);
-    margin: 2px;
-    box-shadow:
-      0 -2px 0 0 var(--b),
-      0 2px 0 0 var(--b),
-      -2px 0 0 0 var(--b),
-      2px 0 0 0 var(--b);
+  /* huge headline: thin line + bold line */
+  .display {
+    text-transform: uppercase;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
   }
 
-  .px-btn {
-    --btn: var(--accent);
+  .btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    margin: 4px;
-    padding: 0.7rem 1.2rem;
-    font-family: var(--font-label);
-    font-size: 1.05rem;
-    font-weight: 400;
-    line-height: 1;
-    letter-spacing: 0.04em;
+    gap: 0.75rem;
+    padding: 0.95rem 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--on-accent);
-    background: var(--btn);
-    box-shadow:
-      0 -4px 0 0 var(--line),
-      0 4px 0 0 var(--line),
-      -4px 0 0 0 var(--line),
-      4px 0 0 0 var(--line),
-      inset -4px -4px 0 0 rgba(0, 0, 0, 0.25),
-      inset 4px 4px 0 0 rgba(255, 255, 255, 0.25);
-    cursor: pointer;
-    transition: transform 0.1s steps(1);
-  }
-
-  .px-btn:hover {
-    transform: translateY(-2px);
-  }
-
-  .px-btn:active {
-    transform: translateY(2px);
-  }
-
-  .px-btn.ghost {
-    --btn: var(--surface);
     color: var(--ink);
+    border: 1px solid var(--line-2);
+    background: transparent;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      border-color 0.25s ease;
+  }
+  .btn:hover {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .btn.primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .btn.primary:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn .arrow {
+    transition: transform 0.25s ease;
+  }
+  .btn:hover .arrow {
+    transform: translate(3px, -3px);
   }
 
-  .px-btn-sm {
-    padding: 0.5rem 0.65rem;
-    font-size: 0.85rem;
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
   }
 
-  /* one emphasised word in a headline */
-  .accent-word {
-    font-family: var(--font-label);
-    font-style: italic;
-    font-weight: 400;
-    font-size: 1.32em;
-    line-height: 0.95;
-    letter-spacing: 0.01em;
-    color: var(--pink);
-    text-shadow: 3px 3px 0 var(--shadow);
-  }
-
-  .label {
-    font-family: var(--font-label);
-    font-size: 0.875rem;
-    font-weight: 400;
-    letter-spacing: 0.06em;
+  .chip {
+    display: inline-block;
+    padding: 0.3rem 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+  }
+  .chip.on {
+    color: var(--ink);
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: var(--accent-soft);
   }
 }
 
-.title-shadow {
-  text-shadow: 4px 4px 0 var(--shadow);
-}
-
-/* Two-tone shadow for the hero name */
-.title-shadow-pop {
-  text-shadow:
-    3px 3px 0 var(--pink),
-    6px 6px 0 var(--shadow);
-}
-
-.cursor-arrow::before {
-  content: '▶';
-  display: inline-block;
-  width: 1.1em;
-  color: var(--accent);
-  opacity: 0;
-}
-
-.cursor-arrow:hover::before,
-.cursor-arrow[aria-current='true']::before {
-  opacity: 1;
-}
-
-/* ── Animations (all transform/opacity only) ─────────────── */
-
-.blink {
-  animation: blink 1s steps(1) infinite;
-}
-@keyframes blink {
-  50% { opacity: 0; }
-}
-
-.bob {
-  animation: bob 0.9s steps(2) infinite;
-}
-@keyframes bob {
-  50% { transform: translateY(-5px); }
-}
-
-.fall {
-  animation: fall linear forwards;
-  will-change: transform;
-}
-@keyframes fall {
-  from { transform: translateY(-15vh); }
-  to { transform: translateY(115vh); }
-}
-
-.marquee {
-  animation: marquee 45s linear infinite;
-  will-change: transform;
-}
-@keyframes marquee {
-  to { transform: translateX(-50%); }
-}
+/* ── Scroll reveal (fade + rise + un-blur) ─────────────────── */
 
 .reveal {
   opacity: 0;
   transform: translateY(28px);
+  filter: blur(6px);
   transition:
-    opacity 0.5s steps(5),
-    transform 0.5s steps(5);
-}
-.reveal.from-left {
-  transform: translateX(-48px);
-}
-.reveal.from-right {
-  transform: translateX(48px);
-}
-.reveal.pop {
-  transform: scale(0.85);
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .reveal.in {
   opacity: 1;
   transform: none;
+  filter: none;
 }
 
-/* Section titles wipe in like a pixel curtain */
-.wipe {
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 0.6s steps(8);
+/* hero lines slide up out of a mask on load */
+.rise-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
 }
-.in .wipe {
-  clip-path: inset(0 0 0 0);
+.rise {
+  display: block;
+  animation: rise 1.1s cubic-bezier(0.2, 0.75, 0.15, 1) both;
 }
-
-/* 3D tilt toward the mouse (vars set by useTilt) */
-.tilt {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
 }
-.reveal.tilt:not(.in) {
-  transform: translateY(28px);
+.fade-in {
+  animation: fade-in 1s ease both;
 }
-.reveal.tilt.in {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition:
-    opacity 0.5s steps(5),
-    transform 0.12s linear;
-}
-.px-box.lift.tilt:hover,
-.px-box.lift.tilt:focus-within {
-  transform: perspective(900px) translate(-4px, -4px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
-.boot-out {
-  animation: bootout 0.45s steps(5) forwards;
+/* "scroll" cue line */
+.cue-line {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(var(--ink), transparent);
+  transform-origin: top;
+  animation: cue 2s ease-in-out infinite;
 }
-@keyframes bootout {
-  to { clip-path: inset(50% 0 50% 0); }
-}
-
-.eq {
-  transform-origin: bottom;
-  animation: eq 0.9s steps(3) infinite;
-}
-@keyframes eq {
-  0%, 100% { transform: scaleY(0.3); }
-  50% { transform: scaleY(1); }
+@keyframes cue {
+  0% { transform: scaleY(0); opacity: 1; }
+  60% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
 }
 
-.toast-in {
-  animation: toastin 0.35s steps(4);
+/* status dot */
+.pulse {
+  position: relative;
 }
-@keyframes toastin {
-  from { transform: translateY(120%); }
+.pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: inherit;
+  animation: pulse 2s ease-out infinite;
+}
+@keyframes pulse {
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* hover zoom + overlay on screenshots and certificates */
+.zoom-card .zoom-img {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.zoom-card:hover .zoom-img,
+.zoom-card:focus-visible .zoom-img {
+  transform: scale(1.05);
+}
+.zoom-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 10, 10, 0.55);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.zoom-card:hover .zoom-overlay,
+.zoom-card:focus-visible .zoom-overlay {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -415,665 +293,6 @@ svg.sprite {
   .reveal {
     opacity: 1;
     transform: none;
+    filter: none;
   }
-  .wipe {
-    clip-path: none;
-  }
-}
-
-/* ── Stage-transition curtain (Warp) ───────────────────────── */
-.warp-col {
-  transform: scaleY(0);
-}
-.warp-close {
-  transform-origin: top;
-  animation: warp-close 0.33s steps(6) forwards;
-}
-.warp-open {
-  transform: scaleY(1);
-  transform-origin: bottom;
-  animation: warp-open 0.33s steps(6) forwards;
-}
-@keyframes warp-close {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
-}
-@keyframes warp-open {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(0); }
-}
-.warp-label-in {
-  opacity: 0;
-  animation: fade-in 0.15s steps(3) 0.25s forwards;
-}
-.warp-label-out {
-  animation: fade-in 0.12s steps(2) reverse forwards;
-}
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* ── Scenery ───────────────────────────────────────────────── */
-.cloud {
-  left: 0;
-  will-change: transform;
-  animation: drift linear infinite;
-  will-change: transform;
-}
-@keyframes drift {
-  from { transform: translateX(-200px); }
-  to { transform: translateX(calc(100vw + 40px)); }
-}
-
-/* Day/Night: the sun/moon dips behind the mountains, the other rises */
-.c-set {
-  animation: c-set 0.62s steps(10) forwards;
-}
-.c-rise {
-  animation: c-rise 0.95s steps(14) both;
-}
-@keyframes c-set {
-  to { transform: translate(-8vw, 75vh); }
-}
-@keyframes c-rise {
-  from { transform: translate(8vw, 75vh); }
-  to { transform: none; }
-}
-
-/* ── Polish animations ─────────────────────────────────────── */
-
-/* Hero name: letters drop in one by one */
-.drop-in {
-  display: inline-block;
-  animation: drop-in 0.45s steps(5) both;
-}
-@keyframes drop-in {
-  from {
-    opacity: 0;
-    transform: translateY(-0.7em);
-  }
-}
-
-/* Skill tags pop in, staggered by --i, once their panel is revealed */
-.reveal .chip-pop {
-  opacity: 0;
-}
-.reveal.in .chip-pop {
-  animation: chip-pop 0.3s steps(3) calc(var(--i) * 28ms + 0.25s) both;
-}
-@keyframes chip-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Light sweep across project covers on hover */
-.shine::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
-  transform: translateX(-120%);
-  pointer-events: none;
-}
-.shine:hover::after {
-  transform: translateX(120%);
-  transition: transform 0.7s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .drop-in,
-  .reveal .chip-pop {
-    opacity: 1;
-    animation: none;
-  }
-}
-
-/* ── Kigo-inspired editorial layer (kept 8-bit) ────────────── */
-
-/* frosted panel for the floating nav, stat chips etc. */
-.glass {
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-}
-
-/* hanko seal */
-.stamp {
-  display: inline-grid;
-  place-items: center;
-  flex-shrink: 0;
-  color: var(--accent);
-  box-shadow:
-    inset 0 0 0 2px var(--accent),
-    inset 0 0 0 4px transparent,
-    inset 0 0 0 5px var(--accent);
-  transform: rotate(-8deg);
-  line-height: 1;
-  opacity: 0.92;
-}
-.stamp.h-20 {
-  box-shadow:
-    inset 0 0 0 4px var(--accent),
-    inset 0 0 0 8px transparent,
-    inset 0 0 0 10px var(--accent);
-}
-.stamp-in {
-  animation: stamp-in 0.5s steps(5) 0.3s both;
-}
-@keyframes stamp-in {
-  from {
-    opacity: 0;
-    transform: rotate(-20deg) scale(2.2);
-  }
-  to {
-    opacity: 0.92;
-    transform: rotate(-8deg) scale(1);
-  }
-}
-
-/* outlined button with a seal, like a signed form */
-.stamp-btn {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 60%, transparent);
-  box-shadow:
-    0 -3px 0 0 var(--line),
-    0 3px 0 0 var(--line),
-    -3px 0 0 0 var(--line),
-    3px 0 0 0 var(--line);
-  margin: 3px;
-  transition: transform 0.1s steps(1), background-color 0.15s;
-}
-.stamp-btn:hover {
-  transform: translateY(-2px);
-  background: var(--surface-2);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stamp-in {
-    animation: none;
-  }
-}
-
-/* ── Calm layer: translucent pixel cards + tag chips ──────── */
-
-.card {
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  box-shadow:
-    0 -2px 0 0 color-mix(in srgb, var(--line) 45%, transparent),
-    0 2px 0 0 color-mix(in srgb, var(--line) 45%, transparent),
-    -2px 0 0 0 color-mix(in srgb, var(--line) 45%, transparent),
-    2px 0 0 0 color-mix(in srgb, var(--line) 45%, transparent);
-}
-.lift-soft {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.lift-soft:hover {
-  transform: translateY(-4px);
-  box-shadow:
-    0 -2px 0 0 var(--line),
-    0 2px 0 0 var(--line),
-    -2px 0 0 0 var(--line),
-    2px 0 0 0 var(--line),
-    6px 6px 0 0 var(--shadow);
-}
-/* .reveal sets transform:none once shown; keep the hover lift working */
-.reveal.in.lift-soft:hover {
-  transform: translateY(-4px);
-}
-
-.chip {
-  font-family: var(--font-label);
-  font-size: 0.95rem;
-  line-height: 1;
-  letter-spacing: 0.03em;
-  padding: 0.3rem 0.55rem;
-  color: var(--ok);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ok) 65%, transparent);
-}
-.chip.solid {
-  color: var(--on-accent);
-  background: var(--ok);
-  box-shadow: none;
-}
-.chip.muted {
-  color: var(--muted);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--muted) 55%, transparent);
-}
-.chip.accent {
-  color: var(--accent);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
-}
-
-/* ── Cursor follower ───────────────────────────────────────── */
-.cursor-follow {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 97;
-  pointer-events: none;
-  transition: opacity 0.2s;
-}
-.cursor-ring {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  transform: translate(-50%, -50%);
-  box-shadow:
-    0 -2px 0 0 var(--accent),
-    0 2px 0 0 var(--accent),
-    -2px 0 0 0 var(--accent),
-    2px 0 0 0 var(--accent);
-  transition:
-    width 0.2s ease,
-    height 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.cursor-label {
-  font-family: var(--font-label);
-  font-size: 1rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--on-accent);
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.cursor-follow[data-mode='link'] .cursor-ring {
-  width: 46px;
-  height: 46px;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-}
-.cursor-follow[data-mode='view'] .cursor-ring {
-  width: 74px;
-  height: 74px;
-  background: var(--accent);
-}
-.cursor-follow[data-mode='view'] .cursor-label {
-  opacity: 1;
-}
-.cursor-follow.press .cursor-ring {
-  width: 22px;
-  height: 22px;
-}
-
-/* ── Card spotlight + tilt ─────────────────────────────────── */
-.spot {
-  position: relative;
-  isolation: isolate;
-}
-.spot::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-.spot:hover::before {
-  opacity: 1;
-}
-.reveal.in.tilt.lift-soft:hover {
-  transform: perspective(900px) translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-}
-
-/* ── Scroll extras ─────────────────────────────────────────── */
-/* education timeline draws downward once revealed */
-.draw-line {
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 1.1s steps(12) 0.2s;
-}
-.in .draw-line {
-  transform: scaleY(1);
-}
-/* filter tabs */
-.tab {
-  font-family: var(--font-label);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.35rem 0.8rem;
-  color: var(--muted);
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--line) 40%, transparent);
-  transition: color 0.15s, background-color 0.15s;
-}
-.tab:hover {
-  color: var(--ink);
-}
-.tab[aria-pressed='true'] {
-  color: var(--on-accent);
-  background: var(--accent);
-  box-shadow: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .draw-line {
-    transform: none;
-  }
-}
-
-
-/* ── Project spotlight rows ───────────────────────────────── */
-.app-window {
-  margin: 4px;
-  background: var(--surface);
-  box-shadow:
-    0 -3px 0 0 var(--line),
-    0 3px 0 0 var(--line),
-    -3px 0 0 0 var(--line),
-    3px 0 0 0 var(--line),
-    10px 10px 0 0 var(--c, var(--shadow));
-  transition: box-shadow 0.25s ease;
-}
-.app-window:hover {
-  box-shadow:
-    0 -3px 0 0 var(--line),
-    0 3px 0 0 var(--line),
-    -3px 0 0 0 var(--line),
-    3px 0 0 0 var(--line),
-    14px 14px 0 0 var(--c, var(--shadow));
-}
-.app-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
-  background: var(--surface-2);
-  border-bottom: 3px solid var(--line);
-}
-.fade-swap {
-  animation: fade-swap 0.35s steps(4) both;
-}
-@keyframes fade-swap {
-  from {
-    opacity: 0.2;
-  }
-}
-/* big outlined index number */
-.outline-num {
-  color: transparent;
-  -webkit-text-stroke: 2px var(--c);
-  text-shadow: 4px 4px 0 color-mix(in srgb, var(--c) 30%, transparent);
-}
-
-/* ── Cursor spark trail ────────────────────────────────────── */
-.spark-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  pointer-events: none;
-  overflow: hidden;
-}
-.spark {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  animation: spark 0.45s steps(5) forwards;
-}
-.spark.big {
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  animation: spark-pop 0.55s steps(6) forwards;
-}
-@keyframes spark {
-  to {
-    transform: translate(var(--dx), -10px) scale(0);
-    opacity: 0;
-  }
-}
-@keyframes spark-pop {
-  to {
-    transform: translate(calc(var(--dx) * 3), calc(var(--dx) * -2 - 24px)) scale(0);
-    opacity: 0;
-  }
-}
-
-/* ── Hover zoom + overlay (project windows, certificates) ──── */
-.zoom-card .zoom-img {
-  transition: transform 0.45s ease;
-}
-.zoom-card:hover .zoom-img,
-.zoom-card:focus-visible .zoom-img {
-  transform: scale(1.07);
-}
-.zoom-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  background: color-mix(in srgb, var(--bg) 55%, transparent);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-.zoom-overlay > span {
-  transform: translateY(8px);
-  transition: transform 0.25s ease;
-}
-.zoom-card:hover .zoom-overlay,
-.zoom-card:focus-visible .zoom-overlay {
-  opacity: 1;
-}
-.zoom-card:hover .zoom-overlay > span,
-.zoom-card:focus-visible .zoom-overlay > span {
-  transform: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .zoom-card:hover .zoom-img {
-    transform: none;
-  }
-}
-
-/* ── Background life ─────────────────────────────────────── */
-.mist {
-  display: block;
-  background: radial-gradient(ellipse at center, var(--mist) 0%, transparent 70%);
-  will-change: transform;
-  animation: mist-drift linear infinite alternate;
-}
-@keyframes mist-drift {
-  from { transform: translateX(-8%); }
-  to { transform: translateX(8%); }
-}
-.lantern {
-  position: relative;
-  will-change: transform;
-  animation: lantern-bob ease-in-out infinite alternate;
-}
-@keyframes lantern-bob {
-  from { transform: translate(-3px, 0) rotate(-3deg); }
-  to { transform: translate(3px, -8px) rotate(3deg); }
-}
-.lantern-glow {
-  position: absolute;
-  inset: -120%;
-  background: radial-gradient(closest-side, rgba(255, 150, 70, 0.45), transparent);
-  animation: flicker 1.6s steps(3) infinite alternate;
-}
-@keyframes flicker {
-  from { opacity: 0.65; }
-  to { opacity: 1; }
-}
-.firefly {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  margin: -5px 0 0 -5px;
-  background: radial-gradient(circle, var(--firefly) 0 2px, color-mix(in srgb, var(--firefly) 35%, transparent) 3px, transparent 7px);
-  will-change: transform, opacity;
-  animation:
-    firefly-wander ease-in-out infinite alternate,
-    firefly-blink ease-in-out infinite alternate;
-}
-@keyframes firefly-wander {
-  to { transform: translate(var(--fx), var(--fy)); }
-}
-@keyframes firefly-blink {
-  0%, 30% { opacity: 0.1; }
-  100% { opacity: 0.95; }
-}
-.meteor {
-  position: absolute;
-  width: 90px;
-  height: 2px;
-  /* bright head on the right, fading tail behind it */
-  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.5) 60%, #fff);
-  transform: rotate(24deg);
-  transform-origin: left center;
-  opacity: 0;
-  animation: meteor 0.95s ease-in forwards;
-}
-.meteor::after {
-  content: '';
-  position: absolute;
-  right: -1px;
-  top: -1px;
-  width: 4px;
-  height: 4px;
-  background: #fff;
-  box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.8);
-}
-@keyframes meteor {
-  0% { opacity: 0; transform: rotate(24deg) translateX(0); }
-  15% { opacity: 1; }
-  100% { opacity: 0; transform: rotate(24deg) translateX(280px); }
-}
-.glow-pulse {
-  animation: glow-pulse 5s ease-in-out infinite alternate;
-}
-@keyframes glow-pulse {
-  from { transform: scale(0.94); opacity: 0.85; }
-  to { transform: scale(1.06); opacity: 1; }
-}
-.sway {
-  animation: sway 6s ease-in-out infinite alternate;
-}
-@keyframes sway {
-  from { transform: skewX(-1.2deg); }
-  to { transform: skewX(1.2deg); }
-}
-
-/* day-mode birds: two-frame wing flap */
-.bird {
-  position: relative;
-  display: block;
-}
-.bird .bird-up {
-  animation: wing-a var(--flap-d, 0.4s) steps(1) infinite;
-}
-.bird .bird-down {
-  opacity: 0;
-  animation: wing-b var(--flap-d, 0.4s) steps(1) infinite;
-}
-@keyframes wing-a {
-  0% { opacity: 1; }
-  50% { opacity: 0; }
-}
-@keyframes wing-b {
-  0% { opacity: 0; }
-  50% { opacity: 1; }
-}
-
-/* Day/Night: lanterns sink with the moon, birds fly off; then the other set arrives */
-.lanterns-out {
-  animation: lanterns-out 0.62s ease-in forwards;
-}
-@keyframes lanterns-out {
-  to {
-    transform: translateY(70vh);
-    opacity: 0;
-  }
-}
-.lanterns-in {
-  animation: lanterns-in 1.1s ease-out both;
-}
-@keyframes lanterns-in {
-  from {
-    transform: translateY(60vh);
-    opacity: 0;
-  }
-}
-.birds-out {
-  animation: birds-out 0.62s ease-in forwards;
-}
-@keyframes birds-out {
-  to {
-    transform: translate(35vw, -45vh);
-    opacity: 0;
-  }
-}
-.birds-in {
-  animation: birds-in 1.1s ease-out both;
-}
-@keyframes birds-in {
-  from {
-    transform: translate(-40vw, 12vh);
-    opacity: 0;
-  }
-}
-
-.bird-bob {
-  animation: bird-bob ease-in-out infinite alternate;
-}
-@keyframes bird-bob {
-  from { transform: translateY(-5px); }
-  to { transform: translateY(5px); }
-}
-
-/* ── Loading screen ────────────────────────────────────────── */
-.boot-lantern {
-  position: relative;
-  width: 12px;
-  height: 16px;
-  background: color-mix(in srgb, var(--mtn-3) 70%, #6b2a22);
-  box-shadow:
-    0 -2px 0 0 #2a0d12,
-    0 2px 0 0 #2a0d12,
-    -2px 0 0 0 #2a0d12,
-    2px 0 0 0 #2a0d12;
-  opacity: 0.55;
-  transition: background-color 0.2s steps(2), opacity 0.2s steps(2);
-}
-.boot-lantern.on {
-  background: linear-gradient(#ff9a3d, #e2432f);
-  opacity: 1;
-  box-shadow:
-    0 -2px 0 0 #4a1418,
-    0 2px 0 0 #4a1418,
-    -2px 0 0 0 #4a1418,
-    2px 0 0 0 #4a1418,
-    0 0 18px 4px rgba(255, 140, 60, 0.55);
-  animation: lantern-light 0.3s steps(3);
-}
-@keyframes lantern-light {
-  from { transform: translateY(4px) scale(0.8); }
-}
-.door-left {
-  animation: door-left 0.8s cubic-bezier(0.7, 0, 0.3, 1) forwards;
-}
-.door-right {
-  animation: door-right 0.8s cubic-bezier(0.7, 0, 0.3, 1) forwards;
-}
-@keyframes door-left {
-  to { transform: translateX(-52%); }
-}
-@keyframes door-right {
-  to { transform: translateX(52%); }
-}
-
-/* during a Day/Night switch the sun/moon is always fully visible,
-   even if it had faded out because you scrolled down */
-.celestial-switching {
-  opacity: 1 !important;
 }
